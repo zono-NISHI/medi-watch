@@ -174,7 +174,7 @@ powershell -ExecutionPolicy Bypass -File scripts/generate-icons.ps1
 5. インストール後、相手のスマホでも、マイページの「お薬の時間のアラーム」の設定を済ませてもらう。
    - 「ほかのアプリの上に重ねて表示」がオンにできない（灰色）場合は、スマホの「設定」→「アプリ」→「お薬手帳」→ 右上の「︙」→「制限付き設定を許可」を押してから、もう一度設定する（ストア以外から入れたアプリで出ることがある）。
 
-更新版を配るときは、`android/app/build.gradle` の `versionCode` を1つ増やし、同じ鍵で作り直す。
+更新版を配るときは、`android/app/build.gradle` の `versionCode` を1つ増やし、同じ鍵で作り直す。詳しい手順と、うまく上書きできないときの対処は [他の人のアプリを更新する手順.md](他の人のアプリを更新する手順.md) を参照。
 
 ## 注意
 - **サーバーの URL**：`public/js/config.js` の `NATIVE_SERVER_ORIGIN` を Render の本番 URL にしておくこと。違うと、アプリからログインできない。
