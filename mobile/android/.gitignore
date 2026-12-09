@@ -102,3 +102,7 @@ app/src/main/assets/public
 app/src/main/assets/capacitor.config.json
 app/src/main/assets/capacitor.plugins.json
 app/src/main/res/xml/config.xml
+
+# 署名つき APK の出力先（APK・output-metadata.json・baselineProfiles）。
+# APK は Google ドライブで渡し、git には入れない（手順は mobile/他の人のアプリを更新する手順.md）
+app/release/
