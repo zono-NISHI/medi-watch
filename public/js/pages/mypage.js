@@ -151,7 +151,7 @@ document.getElementById('status-notif-btn').addEventListener('click', async () =
       '',
       '【服薬スケジュール】',
       ...(s.schedules.length
-        ? s.schedules.map((x) => `・${x.name}　${x.time}　${x.reminder_minutes}分前に通知　${x.is_active ? '' : '（無効）'}`)
+        ? s.schedules.map((x) => `・${x.name}　${x.time}　${x.alarm_enabled === false ? 'アラームOFF（通知しない）' : `${x.reminder_minutes}分前に通知`}　${x.is_active ? '' : '（無効）'}`)
         : ['（なし）']),
       '',
       '【今日の服薬予定（サーバーが作成したもの）】',

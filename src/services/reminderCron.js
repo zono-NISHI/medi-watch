@@ -97,6 +97,7 @@ async function sendDueReminders() {
     .select('id, scheduled_at, patient_id, medication_schedules!inner(reminder_minutes, scheduled_time, medications(name))')
     .eq('status', 'pending')
     .eq('medication_schedules.is_active', true) // 削除・停止した薬の記録には通知しない
+    .eq('medication_schedules.alarm_enabled', true) // アラームを OFF にした時刻には「お薬の時間です」を送らない
     .gte('scheduled_at', `${today}T00:00:00${JST_OFFSET}`)
     .lte('scheduled_at', `${today}T23:59:59${JST_OFFSET}`);
 
