@@ -115,7 +115,7 @@ router.get(
 
     const { data: schedules } = await req.supabase
       .from('medication_schedules')
-      .select('id, scheduled_time, days_of_week, reminder_minutes, is_active, medications(name)')
+      .select('id, scheduled_time, days_of_week, reminder_minutes, is_active, alarm_enabled, medications(name)')
       .eq('patient_id', req.user.id);
 
     const { data: logs } = await req.supabase
@@ -141,6 +141,7 @@ router.get(
         reminder_minutes: s.reminder_minutes,
         days_of_week: s.days_of_week,
         is_active: s.is_active,
+        alarm_enabled: s.alarm_enabled,
       })),
       today_logs: (logs || []).map((l) => ({ scheduled_at_jst: toJst(l.scheduled_at), status: l.status })),
     });

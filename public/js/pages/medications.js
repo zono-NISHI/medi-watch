@@ -74,7 +74,12 @@ function renderMedications(medications) {
         .map((s) => {
           // 「指定なし」のときは「08:00」だけにする（「08:00 ・ 指定なし」とは書かない）
           const note = mealTimingNote(s.meal_timing);
-          return `<span class="med-schedule-tag">${formatTime(s.scheduled_time)}${note ? ` ・ ${note}` : ''}</span>`;
+          const time = `${formatTime(s.scheduled_time)}${note ? ` ・ ${note}` : ''}`;
+          return `
+            <div class="med-schedule-row">
+              <span class="med-schedule-tag">${time}</span>
+              ${alarmSwitchHtml(s, time, editable)}
+            </div>`;
         })
         .join('');
       return `
@@ -105,6 +110,49 @@ function renderMedications(medications) {
   container.querySelectorAll('[data-action="delete"]').forEach((btn) =>
     btn.addEventListener('click', () => deleteMedication(btn.dataset.id))
   );
+  container.querySelectorAll('[data-action="alarm"]').forEach((btn) =>
+    btn.addEventListener('click', () => toggleAlarm(btn))
+  );
+}
+
+// 服薬時刻ごとの「アラーム ON / OFF」。ご本人は押して切り替えられ、ご家族は今の状態を見るだけ
+// （OFF にしても、ホーム画面の予定と記録、ご家族への「まだお薬の記録がありません」のお知らせはそのまま）
+function alarmSwitchHtml(schedule, timeLabel, editable) {
+  const on = schedule.alarm_enabled !== false;
+  const label = on ? 'アラーム ON' : 'アラーム OFF';
+  if (!editable) {
+    return `<span class="med-alarm-state ${on ? 'is-on' : 'is-off'}">${label}</span>`;
+  }
+  return `
+    <button type="button" class="med-alarm-switch" data-action="alarm" data-id="${schedule.id}"
+      data-time="${escapeHtml(timeLabel)}" aria-pressed="${on}" aria-label="${escapeHtml(timeLabel)} のアラーム">
+      <span class="med-alarm-knob" aria-hidden="true"></span>${label}
+    </button>`;
+}
+
+async function toggleAlarm(btn) {
+  const turnOn = btn.getAttribute('aria-pressed') !== 'true';
+  const time = btn.dataset.time;
+  if (
+    !turnOn &&
+    !confirm(
+      `${time} のアラームを OFF にしますか？\n` +
+        'この時刻になっても、音・画面・通知でお知らせしなくなります。\n' +
+        '（ホーム画面からの記録はこれまでどおりできます）'
+    )
+  ) {
+    return;
+  }
+  btn.disabled = true;
+  try {
+    await Api.updateSchedule(btn.dataset.id, { alarm_enabled: turnOn });
+    showToast(turnOn ? `${time} のアラームを ON にしました。` : `${time} のアラームを OFF にしました。`, 'success');
+    loadMedications();
+    MedAlarm.refresh(); // すぐアラームに反映する（Android アプリでは端末のアラームの予約も直す）
+  } catch (err) {
+    btn.disabled = false;
+    handleApiError(err, 'アラームの切り替えに失敗しました。');
+  }
 }
 
 // 用量・単位の行。用量・単位を必須にする前に登録したお薬で、どちらかが空のものには入力を促す

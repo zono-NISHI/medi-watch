@@ -69,11 +69,15 @@ router.post(
 
 // ----------------------------------------------------------
 // PATCH /api/schedules/:id
+// alarm_enabled: この時刻にアラームで知らせるか（お薬の管理画面の「アラーム」ボタンで切り替える）
 // ----------------------------------------------------------
 router.patch(
   '/:id',
   asyncHandler(async (req, res) => {
-    const allowed = ['scheduled_time', 'days_of_week', 'meal_timing', 'reminder_minutes', 'is_active'];
+    const allowed = ['scheduled_time', 'days_of_week', 'meal_timing', 'reminder_minutes', 'is_active', 'alarm_enabled'];
+    if ('alarm_enabled' in req.body && typeof req.body.alarm_enabled !== 'boolean') {
+      return res.status(400).json({ error: 'アラームの設定が正しくありません。' });
+    }
     const updates = {};
     for (const key of allowed) {
       if (req.body[key] !== undefined) updates[key] = req.body[key];

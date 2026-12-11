@@ -72,6 +72,7 @@ medi-watch は電子お薬手帳の Web アプリ（PWA）。患者が服薬を�
 - 0006（招待コードの作り直し）: 招待コードは `generate_invite_code()` が作る英大文字・数字8文字のランダムな値（見間違えやすい文字は除く）。見守られる本人が見守りを外すとトリガーで自動的に作り直され、本人は RPC `regenerate_my_invite_code`（`POST /api/care-groups/mine/regenerate`）でも作り直せる。照合は大文字・小文字を区別しない。
 - 0007（ネイティブ版の FCM）: `push_subscriptions.kind`（`webpush` / `fcm`）を追加。FCM のトークンは `endpoint` 列に入れ、`p256dh`・`auth_key` は `webpush` のときだけ必須。
 - 0008（スキップの通知）: `notification_logs.type` の CHECK 制約に `medication_skipped` を追加。
+- 0009（時刻ごとのアラームの ON / OFF）: `medication_schedules.alarm_enabled` を追加（既定 TRUE）。OFF の時刻は `alarm.js`（アプリの中のアラームと `NativeAlarm.sync`）と cron の「お薬の時間です」のリマインドから除く。記録の作成と家族への `medication_missed` はそのまま。`alarm_enabled` だけを変えた更新では `updated_at` を動かさないトリガーに差し替えている。
 - `src/supabase/templates/*.html` は Supabase Auth のメールテンプレート（ダッシュボードで設定する）。
 
 ### フロントエンド（`public/`）

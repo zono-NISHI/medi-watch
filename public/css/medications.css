@@ -34,7 +34,7 @@
 
 .med-schedule-tags {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column; /* 時刻ごとに1行（右にアラームの ON / OFF） */
   gap: 0.5rem;
   margin-top: var(--space-2);
 }
@@ -142,3 +142,65 @@
 
 /* 用量・単位を必須にする前に登録し、まだ空のお薬への案内 */
 .med-amount-missing { margin: 0; color: var(--color-clay-deep); font-weight: 700; }
+
+/* 服薬時刻ごとの行（時刻＋アラームの ON / OFF） */
+.med-schedule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* アラームの切り替えボタン（ご本人）。高齢の方でも押しやすい大きさにし、ON / OFF を文字でも示す */
+.med-alarm-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.3rem 0.9rem 0.3rem 0.4rem;
+  border-radius: 999px;
+  border: 2px solid var(--color-line);
+  background: var(--color-white);
+  color: var(--color-ink-soft);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.med-alarm-knob {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--color-line);
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.med-alarm-knob::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-white);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+}
+.med-alarm-switch[aria-pressed="true"] {
+  border-color: var(--color-indigo-deep);
+  color: var(--color-indigo-deep);
+}
+.med-alarm-switch[aria-pressed="true"] .med-alarm-knob { background: var(--color-indigo-deep); }
+.med-alarm-switch[aria-pressed="true"] .med-alarm-knob::after { transform: translateX(16px); }
+.med-alarm-switch:disabled { opacity: 0.6; cursor: wait; }
+.med-alarm-switch:focus-visible { outline: 3px solid var(--color-indigo-deep); outline-offset: 2px; }
+
+/* ご家族の表示中は、状態を見せるだけ */
+.med-alarm-state {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.med-alarm-state.is-on { color: var(--color-indigo-deep); }
+.med-alarm-state.is-off { color: var(--color-ink-soft); }
