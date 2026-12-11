@@ -34,18 +34,116 @@
 
 .med-schedule-tags {
   display: flex;
-  flex-direction: column; /* 時刻ごとに1行（右にアラームの ON / OFF） */
-  gap: 0.5rem;
+  flex-direction: column; /* 時刻ごとに1枚のカード */
+  gap: 0.6rem;
   margin-top: var(--space-2);
 }
-.med-schedule-tag {
-  background: var(--color-paper-warm);
-  border-radius: 999px;
-  padding: 0.3rem 0.8rem;
+
+/* ---- 服薬時刻ごとのアラームのカード（スマホの時計アプリのアラームと同じ並び） ----
+   左：上に小さく「毎日 ・ 食後」、その下に大きな時刻 ／ 右：ON / OFF のスイッチ
+   ON のカードは藍色の地で目立たせ、OFF のカードは白地に薄い文字で控えめにする */
+.med-alarm-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--color-line);
+  background: var(--color-white);
+  transition: background 0.15s, border-color 0.15s;
+}
+.med-alarm-card.is-on {
+  background: var(--color-indigo);
+  border-color: var(--color-indigo);
+}
+.med-alarm-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.med-alarm-label {
   font-size: var(--fs-sm);
   font-weight: 700;
-  color: var(--color-indigo-deep);
+  color: var(--color-ink-soft);
 }
+.med-alarm-time {
+  font-size: var(--fs-xxl);
+  line-height: 1.1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--color-ink-soft);
+}
+.med-alarm-card.is-off .med-alarm-time { font-weight: 400; }
+.med-alarm-card.is-on .med-alarm-label { color: rgba(255, 255, 255, 0.85); }
+.med-alarm-card.is-on .med-alarm-time { color: var(--color-white); }
+
+/* スイッチ（ご本人）。押せる範囲は文字も含めて大きく取る */
+.med-alarm-switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  min-width: 76px;
+  min-height: 64px;
+  padding: 0.3rem;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--color-ink-soft);
+}
+.med-alarm-track {
+  position: relative;
+  display: block;
+  width: 68px;
+  height: 38px;
+  border-radius: 999px;
+  border: 3px solid var(--color-ink-soft);
+  background: var(--color-white);
+  transition: background 0.15s, border-color 0.15s;
+}
+.med-alarm-knob {
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-ink-soft);
+  transform: translateY(-50%);
+  transition: left 0.15s, width 0.15s, height 0.15s, background 0.15s;
+}
+.med-alarm-switch-text {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+.med-alarm-switch[aria-checked="true"] { color: var(--color-white); }
+.med-alarm-switch[aria-checked="true"] .med-alarm-track {
+  background: var(--color-paper);
+  border-color: var(--color-paper);
+}
+.med-alarm-switch[aria-checked="true"] .med-alarm-knob {
+  left: calc(100% - 31px);
+  width: 28px;
+  height: 28px;
+  background: var(--color-indigo);
+}
+.med-alarm-switch:disabled { opacity: 0.6; cursor: wait; }
+.med-alarm-switch:focus-visible { outline: 3px solid var(--color-terracotta); outline-offset: 2px; border-radius: var(--radius-md); }
+
+/* ご家族の表示中は、状態を文字で見せるだけ（切り替えはできない） */
+.med-alarm-state {
+  flex-shrink: 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-ink-soft);
+}
+.med-alarm-card.is-on .med-alarm-state { color: var(--color-white); }
 
 .okusuri-modal {
   border: none;
@@ -143,64 +241,8 @@
 /* 用量・単位を必須にする前に登録し、まだ空のお薬への案内 */
 .med-amount-missing { margin: 0; color: var(--color-clay-deep); font-weight: 700; }
 
-/* 服薬時刻ごとの行（時刻＋アラームの ON / OFF） */
-.med-schedule-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+/* ご家族のお薬を表示しているとき（body.is-watching）は、ほかの画面と同じくテラコッタ色にする */
+body.is-watching .med-alarm-card.is-on {
+  background: var(--color-terracotta-deep);
+  border-color: var(--color-terracotta-deep);
 }
-
-/* アラームの切り替えボタン（ご本人）。高齢の方でも押しやすい大きさにし、ON / OFF を文字でも示す */
-.med-alarm-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.3rem 0.9rem 0.3rem 0.4rem;
-  border-radius: 999px;
-  border: 2px solid var(--color-line);
-  background: var(--color-white);
-  color: var(--color-ink-soft);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  cursor: pointer;
-}
-.med-alarm-knob {
-  position: relative;
-  width: 40px;
-  height: 24px;
-  border-radius: 999px;
-  background: var(--color-line);
-  flex-shrink: 0;
-  transition: background 0.15s;
-}
-.med-alarm-knob::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--color-white);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 0.15s;
-}
-.med-alarm-switch[aria-pressed="true"] {
-  border-color: var(--color-indigo-deep);
-  color: var(--color-indigo-deep);
-}
-.med-alarm-switch[aria-pressed="true"] .med-alarm-knob { background: var(--color-indigo-deep); }
-.med-alarm-switch[aria-pressed="true"] .med-alarm-knob::after { transform: translateX(16px); }
-.med-alarm-switch:disabled { opacity: 0.6; cursor: wait; }
-.med-alarm-switch:focus-visible { outline: 3px solid var(--color-indigo-deep); outline-offset: 2px; }
-
-/* ご家族の表示中は、状態を見せるだけ */
-.med-alarm-state {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-.med-alarm-state.is-on { color: var(--color-indigo-deep); }
-.med-alarm-state.is-off { color: var(--color-ink-soft); }

@@ -75,9 +75,14 @@ function renderMedications(medications) {
           // 「指定なし」のときは「08:00」だけにする（「08:00 ・ 指定なし」とは書かない）
           const note = mealTimingNote(s.meal_timing);
           const time = `${formatTime(s.scheduled_time)}${note ? ` ・ ${note}` : ''}`;
+          const on = s.alarm_enabled !== false;
+          // スマホの時計アプリのアラームと同じ並び：上に小さく「毎日 ・ 食後」、その下に大きな時刻、右にスイッチ
           return `
-            <div class="med-schedule-row">
-              <span class="med-schedule-tag">${time}</span>
+            <div class="med-alarm-card ${on ? 'is-on' : 'is-off'}">
+              <div class="med-alarm-info">
+                <span class="med-alarm-label">${dowLabel(s.days_of_week)}${note ? ` ・ ${note}` : ''}</span>
+                <span class="med-alarm-time">${formatTime(s.scheduled_time)}</span>
+              </div>
               ${alarmSwitchHtml(s, time, editable)}
             </div>`;
         })
@@ -115,23 +120,25 @@ function renderMedications(medications) {
   );
 }
 
-// 服薬時刻ごとの「アラーム ON / OFF」。ご本人は押して切り替えられ、ご家族は今の状態を見るだけ
+// 服薬時刻ごとの「アラーム ON / OFF」のスイッチ。ご本人は押して切り替えられ、ご家族は今の状態を見るだけ
 // （OFF にしても、ホーム画面の予定と記録、ご家族への「まだお薬の記録がありません」のお知らせはそのまま）
+// スイッチの形だけでは ON / OFF が分かりにくい方もいるので、下に「ON」「OFF」の文字も出す
 function alarmSwitchHtml(schedule, timeLabel, editable) {
   const on = schedule.alarm_enabled !== false;
-  const label = on ? 'アラーム ON' : 'アラーム OFF';
+  const state = on ? 'ON' : 'OFF';
   if (!editable) {
-    return `<span class="med-alarm-state ${on ? 'is-on' : 'is-off'}">${label}</span>`;
+    return `<span class="med-alarm-state">アラーム<br>${state}</span>`;
   }
   return `
-    <button type="button" class="med-alarm-switch" data-action="alarm" data-id="${schedule.id}"
-      data-time="${escapeHtml(timeLabel)}" aria-pressed="${on}" aria-label="${escapeHtml(timeLabel)} のアラーム">
-      <span class="med-alarm-knob" aria-hidden="true"></span>${label}
+    <button type="button" class="med-alarm-switch" role="switch" data-action="alarm" data-id="${schedule.id}"
+      data-time="${escapeHtml(timeLabel)}" aria-checked="${on}" aria-label="${escapeHtml(timeLabel)} のアラーム">
+      <span class="med-alarm-track" aria-hidden="true"><span class="med-alarm-knob"></span></span>
+      <span class="med-alarm-switch-text" aria-hidden="true">${state}</span>
     </button>`;
 }
 
 async function toggleAlarm(btn) {
-  const turnOn = btn.getAttribute('aria-pressed') !== 'true';
+  const turnOn = btn.getAttribute('aria-checked') !== 'true';
   const time = btn.dataset.time;
   if (
     !turnOn &&
