@@ -53,7 +53,7 @@ npm install
 npx cap sync android
 ```
 
-`npm install` は `mobile/package.json` が変わったときだけ必要（実行しても問題はない）。
+`npm install` も毎回実行する。`mobile/package.json` に部品（プラグイン）が増えたのに入れていないと、APK を作るときに「No matching variant of project :capacitor-push-notifications was found」のようなエラーで失敗する。
 
 ### A-4. バージョン番号を上げる
 
@@ -73,11 +73,17 @@ versionName "2"      // 画面に出る版の名前。versionCode と同じ値�
 ### A-5. 署名つき APK を作る
 
 1. Android Studio の「Build」→「Generate Signed App Bundle or APK…」→「APK」を選ぶ。
+   - 新しい版の Android Studio では、「Build」→「Generate App Bundles or APKs」→「Generate Signed App Bundle or APK…」のように、一段下のメニューに入っている。
+   - メニューが灰色で選べないときは、Gradle の同期（読み込み）が終わっていない。右下に「Importing 'android' Gradle Project」などの進み具合が出ているあいだは待つ。終わっても灰色のままなら、「File」→「Sync Project with Gradle Files」を押して、同期が終わるのを待つ。
+   - APK を作るのに、スマホをパソコンにつなぐ必要はない。
 2. 「Choose existing…」で、**最初に作った鍵ファイル（.jks）を選ぶ**。「Create new…」は押さない。
    - 初めて渡す人にも、すでに渡している人と同じ鍵で作った APK を渡す。鍵が違うと、その人があとで更新版を上書きできなくなる。
    - 鍵をまだ一度も作っていない（誰にも配ったことがない）ときだけ、「Create new…」で鍵を作る。
 3. 鍵のパスワード・エイリアス（Key alias）・エイリアスのパスワードを入れる。
 4. 「release」を選んで作成すると、`mobile/android/app/release/app-release.apk` ができる。
+   - 成功したときは、右下の通知に「Generate Signed APK — Build completed successfully … Build variant 'release'」と出る。通知の「locate」を押すと、APK のあるフォルダが開く。
+   - 下の「Build」タブが「Build android: finished」なら成功（⚠ の警告が付いていてもよい）。「Build android: failed」なら失敗で、APK はできていない（A-8 を見る）。
+   - `app-release.apk` の更新日時が、今作った時刻になっていることも確かめる（古い APK を渡さないため）。
 
 ### A-6. 相手に渡してインストールしてもらう
 
@@ -97,6 +103,17 @@ versionName "2"      // 画面に出る版の名前。versionCode と同じ値�
 5. 家族を見守る人（家族へのお知らせを受け取る人）には、マイページの「ご家族のお知らせ」で「お知らせを受け取る」を押してもらう。続けて「テスト通知を送る」を押し、通知が届くことを確かめてもらう。
 
 ### A-8. うまくいかないとき
+
+#### APK を作るときに「No matching variant of project :capacitor-…」と出て失敗する
+
+- `mobile/node_modules` に、その部品（プラグイン）が入っていない。左のツリーで `capacitor-push-notifications` などに「＞」が付いていない（中身が空）のが目印。
+- プロジェクトのルートで次を実行してから、Android Studio で「File」→「Sync Project with Gradle Files」を押し、同期が終わったら A-5 をやり直す。
+
+  ```
+  cd mobile
+  npm install
+  npx cap sync android
+  ```
 
 #### 「アプリがインストールされていません」と出る
 
@@ -146,7 +163,7 @@ npm install
 npx cap sync android
 ```
 
-`npm install` は `mobile/package.json` が変わったときだけ必要（実行しても問題はない）。
+`npm install` も毎回実行する。`mobile/package.json` に部品（プラグイン）が増えたのに入れていないと、APK を作るときに「No matching variant of project :capacitor-push-notifications was found」のようなエラーで失敗する。
 
 ### B-4. バージョン番号を上げる
 
@@ -164,9 +181,15 @@ versionName "2"      // 画面に出る版の名前。versionCode と同じ値�
 ### B-5. 署名つき APK を作る
 
 1. Android Studio の「Build」→「Generate Signed App Bundle or APK…」→「APK」を選ぶ。
+   - 新しい版の Android Studio では、「Build」→「Generate App Bundles or APKs」→「Generate Signed App Bundle or APK…」のように、一段下のメニューに入っている。
+   - メニューが灰色で選べないときは、Gradle の同期（読み込み）が終わっていない。右下に「Importing 'android' Gradle Project」などの進み具合が出ているあいだは待つ。終わっても灰色のままなら、「File」→「Sync Project with Gradle Files」を押して、同期が終わるのを待つ。
+   - APK を作るのに、スマホをパソコンにつなぐ必要はない。
 2. 「Choose existing…」で、**最初に作った鍵ファイル（.jks）を選ぶ**。「Create new…」は押さない。
 3. 鍵のパスワード・エイリアス（Key alias）・エイリアスのパスワードを入れる。
 4. 「release」を選んで作成すると、`mobile/android/app/release/app-release.apk` ができる。
+   - 成功したときは、右下の通知に「Generate Signed APK — Build completed successfully … Build variant 'release'」と出る。通知の「locate」を押すと、APK のあるフォルダが開く。
+   - 下の「Build」タブが「Build android: finished」なら成功（⚠ の警告が付いていてもよい）。「Build android: failed」なら失敗で、APK はできていない（B-8 を見る）。
+   - `app-release.apk` の更新日時が、今作った時刻になっていることも確かめる（古い APK を渡さないため）。
 
 ### B-6. 相手に渡して上書きしてもらう
 
@@ -183,6 +206,10 @@ versionName "2"      // 画面に出る版の名前。versionCode と同じ値�
 - 直した部分（画面・動き）が反映されていること
 
 ### B-8. うまくいかないとき
+
+#### APK を作るときに「No matching variant of project :capacitor-…」と出て失敗する
+
+- A-8 の同じ項目を見る（`npm install` と `npx cap sync android` をしてから、Gradle を同期し直す）。
 
 #### 「アプリがインストールされていません」と出る
 
