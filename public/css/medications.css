@@ -145,6 +145,35 @@
 }
 .med-alarm-card.is-on .med-alarm-state { color: var(--color-white); }
 
+/* 時刻を1つだけ削除するボタン（ご本人）。押し間違えないよう、スイッチとは縦線で分ける */
+.med-alarm-delete {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  flex-shrink: 0;
+  min-width: 56px;
+  min-height: 64px;
+  margin-left: -0.25rem;
+  padding: 0.3rem 0 0.3rem 0.6rem;
+  border: none;
+  border-left: 2px solid var(--color-line);
+  background: none;
+  cursor: pointer;
+  color: var(--color-ink-soft);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+.med-alarm-delete svg { width: 26px; height: 26px; }
+.med-alarm-card.is-on .med-alarm-delete {
+  color: var(--color-white);
+  border-left-color: rgba(255, 255, 255, 0.4);
+}
+.med-alarm-delete:disabled { opacity: 0.6; cursor: wait; }
+.med-alarm-delete:focus-visible { outline: 3px solid var(--color-terracotta); outline-offset: 2px; border-radius: var(--radius-md); }
+
 .okusuri-modal {
   border: none;
   border-radius: var(--radius-lg);

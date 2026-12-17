@@ -84,6 +84,7 @@ function renderMedications(medications) {
                 <span class="med-alarm-time">${formatTime(s.scheduled_time)}</span>
               </div>
               ${alarmSwitchHtml(s, time, editable)}
+              ${editable ? alarmDeleteHtml(s, time, m.name) : ''}
             </div>`;
         })
         .join('');
@@ -118,6 +119,44 @@ function renderMedications(medications) {
   container.querySelectorAll('[data-action="alarm"]').forEach((btn) =>
     btn.addEventListener('click', () => toggleAlarm(btn))
   );
+  container.querySelectorAll('[data-action="delete-alarm"]').forEach((btn) =>
+    btn.addEventListener('click', () => deleteAlarm(btn))
+  );
+}
+
+// 服薬時刻（アラーム）を1つだけ削除するボタン（ご本人だけ）。カードの右端に、スイッチと線で分けて置く
+function alarmDeleteHtml(schedule, timeLabel, medName) {
+  return `
+    <button type="button" class="med-alarm-delete" data-action="delete-alarm" data-id="${schedule.id}"
+      data-time="${escapeHtml(timeLabel)}" data-name="${escapeHtml(medName)}" aria-label="${escapeHtml(timeLabel)} の時刻を削除">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      <span aria-hidden="true">削除</span>
+    </button>`;
+}
+
+// 削除した時刻は、ホーム画面の予定・アラーム・ご家族への「まだお薬の記録がありません」のどれにも出なくなる
+// これまでの記録（服薬済み・スキップ・飲み忘れ）は記録画面に残る
+async function deleteAlarm(btn) {
+  const { time, name } = btn.dataset;
+  if (
+    !confirm(
+      `「${name}」の ${time} の時刻を削除しますか？\n` +
+        'この時刻のアラームが鳴らなくなり、ホーム画面の予定にも出なくなります。\n' +
+        '（これまでの記録は残ります）'
+    )
+  ) {
+    return;
+  }
+  btn.disabled = true;
+  try {
+    await Api.deleteSchedule(btn.dataset.id);
+    showToast(`「${name}」の ${time} の時刻を削除しました。`, 'success');
+    loadMedications();
+    MedAlarm.refresh(); // すぐアラームに反映する（Android アプリでは端末のアラームの予約も直す）
+  } catch (err) {
+    btn.disabled = false;
+    handleApiError(err, '時刻の削除に失敗しました。');
+  }
 }
 
 // 服薬時刻ごとの「アラーム ON / OFF」のスイッチ。ご本人は押して切り替えられ、ご家族は今の状態を見るだけ

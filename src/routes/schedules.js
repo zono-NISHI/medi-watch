@@ -118,12 +118,33 @@ router.patch(
 
 // ----------------------------------------------------------
 // DELETE /api/schedules/:id
+// お薬の管理画面で、服薬時刻（アラーム）を1つだけ削除する
+// 行は消さずに停止（is_active = false）にする。行を消すと服薬記録まで消えてしまうため
+// （medication_logs.schedule_id は ON DELETE CASCADE）。お薬の削除・編集画面で時刻を外したときと同じ扱い。
+// これからの「未記録」だけを消し、服薬済み・スキップ・飲み忘れ（予定時刻を過ぎた未記録）は履歴として残す。
 // ----------------------------------------------------------
 router.delete(
   '/:id',
   asyncHandler(async (req, res) => {
-    const { error } = await req.supabase.from('medication_schedules').delete().eq('id', req.params.id);
+    const { data: stopped, error } = await req.supabase
+      .from('medication_schedules')
+      .update({ is_active: false })
+      .eq('id', req.params.id)
+      .eq('is_active', true)
+      .select('id')
+      .maybeSingle();
     if (error) return sendSupabaseError(res, error, 'スケジュールの削除に失敗しました。');
+    // 見つからない（すでに削除済み・ほかの人の時刻）ときは、RLS で0件になる
+    if (!stopped) return res.status(404).json({ error: 'この時刻は見つかりませんでした。画面を読み込み直してください。' });
+
+    const { error: logErr } = await req.supabase
+      .from('medication_logs')
+      .delete()
+      .eq('schedule_id', stopped.id)
+      .eq('status', 'pending')
+      .gt('scheduled_at', new Date().toISOString());
+    if (logErr) return sendSupabaseError(res, logErr, '未記録の予定の削除に失敗しました。');
+
     res.json({ message: '削除しました。' });
   })
 );
